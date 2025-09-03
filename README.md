@@ -68,22 +68,46 @@ A comprehensive framework for creating, repurposing, and distributing content ac
   - Tutorials
   - Animated summaries of research/handbooks
 
+### 8. PRD (Product Requirements Document) Generation
+**Purpose**: Personal knowledge repository and future content planning
+- **Description**: Systematically collect and document user pain points, problems, and feature requests as structured user stories
+- **Content Sources**:
+  - Reddit discussions and comments
+  - Social media feedback
+  - Customer support tickets
+  - Community forums and Q&A sites
+- **Format**: Structured user stories following "As a [user type], I want [goal] so that [benefit]" format
+- **Storage**: Personal database or knowledge management system (Notion, Airtable, or custom solution)
+- **Benefits**:
+  - Create a repository of validated problems for future product development
+  - Generate content ideas based on real user needs
+  - Build empathy maps and user personas
+  - Identify recurring themes and market gaps
+- **Use Cases**:
+  - Content inspiration for blogs, videos, and tutorials
+  - Product feature prioritization
+  - Market research validation
+  - Customer journey mapping
+
 ## Production Workflow
 
 ### Content Creation Phases
 1. **Research Phase**
    - Reddit scraping and market study
    - Trend analysis and competitor research
+   - Pain point collection for PRD database
 
 2. **Content Creation Phase**
    - Lead magnets development
    - Newsletter drafting
    - Handbook creation
+   - User story documentation
 
 3. **Repurposing Phase**
    - Podcast recording
    - Video production
    - Infographic design
+   - PRD insights into content ideas
 
 4. **Distribution Phase**
    - Social media posting
@@ -93,13 +117,13 @@ A comprehensive framework for creating, repurposing, and distributing content ac
 ### Weekly Routine
 | Day | Primary Tasks |
 |-----|---------------|
-| **Monday** | Research & Reddit content scraping |
-| **Tuesday** | Draft newsletters & blog posts |
+| **Monday** | Research & Reddit content scraping + PRD pain point collection |
+| **Tuesday** | Draft newsletters & blog posts + Update user story database |
 | **Wednesday** | Record podcast/video content |
 | **Thursday** | Design visuals & post on social media |
-| **Friday** | Publish & promote lead magnets |
+| **Friday** | Publish & promote lead magnets + Analyze PRD themes |
 | **Saturday** | Repurpose content into Shorts/Reels |
-| **Sunday** | Review analytics & plan next week |
+| **Sunday** | Review analytics & plan next week + PRD insights review |
 
 ## Distribution Strategy
 
@@ -135,6 +159,8 @@ A comprehensive framework for creating, repurposing, and distributing content ac
 - [ ] Set up content calendar and tools
 - [ ] Identify target subreddits for research
 - [ ] Create content templates and frameworks
+- [ ] Set up PRD database/knowledge management system (Notion, Airtable, etc.)
+- [ ] Create user story templates and pain point collection workflow
 
 ### Phase 2: Content Creation (Weeks 3-6)
 - [ ] Develop first lead magnet
