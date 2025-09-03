@@ -11,6 +11,8 @@ Raw content collection and initial research from Reddit communities and other so
 - r/smallbusiness
 - r/marketing
 - r/SaaS
+- r/consulting
+- r/
 
 ## Content Collection Guidelines
 
