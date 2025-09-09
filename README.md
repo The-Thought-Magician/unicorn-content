@@ -102,20 +102,10 @@ Key settings:
 
 ## 📊 System Overview
 
-```mermaid
-flowchart LR
-   A[Reddit Communities] --> B[Automated Scraping]
-   B --> C[Processing: relevance scoring, pain point extraction]
-   C --> D[AI Analysis: user stories, opportunity mapping]
-   D --> E[Content Creation]
-   E --> F[Lead Magnets]
-   E --> G[Newsletters]
-   E --> H[Handbooks]
-   E --> I[Reports]
-   F & G & H & I --> J[Distribution]
-```
+![Unicorn Content Workflow](./workflow.png)
 
-The diagram shows the end-to-end flow from community data collection to finished content artifacts.
+The diagram above shows the end-to-end flow from community data collection to finished content artifacts.
+
 
 ### Architecture
 ```
