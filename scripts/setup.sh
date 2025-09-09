@@ -68,8 +68,8 @@ mkdir -p ../10-user-stories
 
 # Make scripts executable
 echo "🔧 Setting script permissions..."
-chmod +x *.py
-chmod +x setup.sh
+chmod +x scripts/*.py
+chmod +x scripts/setup.sh
 
 # Test basic functionality
 echo "🧪 Testing basic functionality..."

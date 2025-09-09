@@ -385,6 +385,17 @@ As a {user_type.replace('-', ' ')}, I want to solve {main_pain_point} so that I 
         else:
             date_range = "No data"
         
+        # Build content opportunities section
+        opportunities_section = ""
+        for i, opp in enumerate(self.analysis_results['content_opportunities'][:5]):
+            opportunities_section += f"""### {i+1}. {opp['title']}
+- **Type**: {opp['content_type'].replace('_', ' ').title()}
+- **Business Function**: {opp['business_function'].title()}
+- **Supporting Evidence**: {opp['supporting_posts']} high-priority posts
+- **Average Priority Score**: {opp['priority_score']:.1f}
+
+"""
+
         report_content = f"""# Reddit Data Analysis Report
 **Generated**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 **Data Period**: {date_range}
@@ -406,12 +417,7 @@ This report analyzes Reddit community discussions from business-focused subreddi
 {chr(10).join(f'- {topic} ({count} mentions)' for topic, count in self.analysis_results['trending_topics'].most_common(15))}
 
 ## Content Creation Opportunities
-{chr(10).join(f"""### {i+1}. {opp['title']}
-- **Type**: {opp['content_type'].replace('_', ' ').title()}
-- **Business Function**: {opp['business_function'].title()}
-- **Supporting Evidence**: {opp['supporting_posts']} high-priority posts
-- **Average Priority Score**: {opp['priority_score']:.1f}
-""" for i, opp in enumerate(self.analysis_results['content_opportunities'][:5]))}
+{opportunities_section}
 
 ## User Stories Generated
 - **Total User Stories Created**: {self.analysis_results['user_stories_generated']}

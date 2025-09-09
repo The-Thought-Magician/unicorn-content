@@ -67,5 +67,5 @@ dist/
 build/
 *.egg-info/
 
-# uv specific
-uv.lock
+# uv specific  
+# uv.lock  # Uncomment to ignore lock file (not recommended)

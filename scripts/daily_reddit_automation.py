@@ -23,6 +23,7 @@ try:
     from reddit_rss_scraper import RedditRSScraper
     from reddit_praw_scraper import RedditPRAWScraper
     from reddit_web_scraper import RedditWebScraper
+    from reddit_enhanced_scraper import EnhancedRedditScraper
     from data_processor import RedditDataProcessor
 except ImportError as e:
     print(f"❌ Import error: {e}")
@@ -41,6 +42,7 @@ class DailyRedditAutomation:
         self.rss_scraper = RedditRSScraper(output_dir)
         self.praw_scraper = RedditPRAWScraper(output_dir)
         self.web_scraper = RedditWebScraper(output_dir)
+        self.enhanced_scraper = EnhancedRedditScraper(output_dir)
         self.processor = RedditDataProcessor()
         
         # Results tracking
@@ -49,6 +51,7 @@ class DailyRedditAutomation:
             'rss_posts': 0,
             'api_posts': 0,
             'web_posts': 0,
+            'enhanced_posts': 0,
             'total_new_posts': 0,
             'user_stories_generated': 0,
             'errors': [],
@@ -154,6 +157,21 @@ class DailyRedditAutomation:
             self.session_results['errors'].append(error_msg)
             return 0
     
+    def run_enhanced_collection(self, posts_per_subreddit: int = 15) -> int:
+        """Run enhanced collection with full metadata and comments"""
+        self.logger.info("🔄 Starting enhanced collection with full metadata...")
+        
+        try:
+            posts_collected = self.enhanced_scraper.scrape_all_subreddits_enhanced(posts_per_subreddit)
+            self.session_results['enhanced_posts'] = posts_collected
+            self.logger.info(f"✅ Enhanced collection completed: {posts_collected} posts with full metadata")
+            return posts_collected
+        except Exception as e:
+            error_msg = f"Enhanced collection failed: {e}"
+            self.logger.error(error_msg)
+            self.session_results['errors'].append(error_msg)
+            return 0
+    
     def run_data_processing(self) -> Dict:
         """Process collected data and generate insights"""
         self.logger.info("🔄 Starting data processing and analysis...")
@@ -201,7 +219,8 @@ class DailyRedditAutomation:
         
         total_posts = (self.session_results['rss_posts'] + 
                       self.session_results['api_posts'] + 
-                      self.session_results['web_posts'])
+                      self.session_results['web_posts'] + 
+                      self.session_results['enhanced_posts'])
         
         self.session_results['total_new_posts'] = total_posts
         
@@ -215,6 +234,7 @@ class DailyRedditAutomation:
 ## Collection Results
 - **RSS Feed Posts**: {self.session_results['rss_posts']}
 - **API Posts**: {self.session_results['api_posts']}
+- **Enhanced Posts**: {self.session_results['enhanced_posts']} (with comments & full metadata)
 - **Web Scraped Posts**: {self.session_results['web_posts']}
 - **Total New Posts**: {total_posts}
 
@@ -285,7 +305,7 @@ class DailyRedditAutomation:
 - Prioritize posts with highest engagement scores
 - Ready for comprehensive content strategy development"""
     
-    def run_full_automation(self, cleanup_old: bool = True) -> bool:
+    def run_full_automation(self, cleanup_old: bool = True, enhanced: bool = False, enhanced_only: bool = False) -> bool:
         """Run the complete daily automation workflow"""
         self.logger.info("🚀 Starting Daily Reddit Automation Workflow")
         self.logger.info(f"   Output Directory: {self.output_dir}")
@@ -305,17 +325,26 @@ class DailyRedditAutomation:
             self.logger.info("PHASE 1: Data Collection")
             self.logger.info("=" * 50)
             
-            # RSS Collection (Primary method)
-            self.run_rss_collection()
-            time.sleep(2)  # Brief pause between methods
-            
-            # API Collection (Enhanced method if available)
-            if status['praw']:
-                self.run_api_collection()
-                time.sleep(2)
-            
-            # Web Scraping (Fallback if needed)
-            self.run_web_collection(fallback_only=True)
+            if enhanced_only:
+                # Only run enhanced scraping
+                self.run_enhanced_collection(posts_per_subreddit=20)
+            else:
+                # RSS Collection (Primary method)
+                self.run_rss_collection()
+                time.sleep(2)  # Brief pause between methods
+                
+                # API Collection (Enhanced method if available)
+                if status['praw']:
+                    self.run_api_collection()
+                    time.sleep(2)
+                
+                # Enhanced Collection (if requested)
+                if enhanced:
+                    self.run_enhanced_collection(posts_per_subreddit=15)
+                    time.sleep(2)
+                
+                # Web Scraping (Fallback if needed)
+                self.run_web_collection(fallback_only=True)
             
             # Phase 2: Data Processing
             self.logger.info("=" * 50)
@@ -365,24 +394,39 @@ def main():
     parser.add_argument('--no-cleanup', action='store_true', help='Skip cleanup of old files')
     parser.add_argument('--output-dir', default='01-research-raw', help='Output directory for collected data')
     parser.add_argument('--dry-run', action='store_true', help='Show what would be done without executing')
+    parser.add_argument('--enhanced', action='store_true', help='Use enhanced scraping with full metadata and comments')
+    parser.add_argument('--enhanced-only', action='store_true', help='Only run enhanced scraping (skip RSS/API)')
     
     args = parser.parse_args()
     
     if args.dry_run:
         print("🔍 DRY RUN - Would execute the following:")
-        print("1. RSS feed collection from 7 target subreddits")
-        print("2. Reddit API collection (if configured)")
-        print("3. Web scraping fallback (if needed)")
-        print("4. Data processing and user story generation")
-        print("5. Analysis report generation")
-        print("6. File organization by priority")
-        print("7. Old file cleanup (if enabled)")
-        print("8. Daily summary report")
+        if args.enhanced_only:
+            print("1. Enhanced scraping ONLY (comments, upvotes, flairs, full metadata)")
+        elif args.enhanced:
+            print("1. RSS feed collection from 7 target subreddits")
+            print("2. Reddit API collection (if configured)")
+            print("3. Enhanced scraping with full metadata and comments")
+            print("4. Web scraping fallback (if needed)")
+        else:
+            print("1. RSS feed collection from 7 target subreddits")
+            print("2. Reddit API collection (if configured)")
+            print("3. Web scraping fallback (if needed)")
+        
+        print("X. Data processing and user story generation")
+        print("X. Analysis report generation")
+        print("X. File organization by priority")
+        print("X. Old file cleanup (if enabled)")
+        print("X. Daily summary report")
         return
     
     automation = DailyRedditAutomation(output_dir=args.output_dir)
     
-    success = automation.run_full_automation(cleanup_old=not args.no_cleanup)
+    success = automation.run_full_automation(
+        cleanup_old=not args.no_cleanup,
+        enhanced=args.enhanced,
+        enhanced_only=args.enhanced_only
+    )
     
     if success:
         print("\n🎉 Daily automation completed successfully!")
