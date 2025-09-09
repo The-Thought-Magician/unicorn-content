@@ -10,6 +10,7 @@
 7. Never use subagents unless asked to/ 
 8. Use descriptive variable and function names.
 9. Design first then implement. 
+10. Always ensure that we dont have unnecessary files in our codebase such as old code, unused files. If required for safekeeping keep them in a separate directory called old_code or archive. Make sure that we store any output content/data in the appropriate directory. They must not be lost or scattered around. 
 
 # VERY IMPORTANT - NEVER USE FAKE DATA OR FALSE INFORMATION TO MAKE CODE WORK. Always work with real data even if the backend doesnt exist yet. 
 # THERE IS NO NEED TO RUN THE APPLICATION OR TEST IT UNLESS ASKED TO. 
