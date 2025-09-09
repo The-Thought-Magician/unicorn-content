@@ -15,9 +15,9 @@ from typing import Dict, List
 sys.path.append(str(Path(__file__).parent))
 
 try:
-    from reddit_enhanced_scraper import EnhancedRedditScraper
-    from gemini_content_generator import GeminiContentGenerator
-    from data_processor import RedditDataProcessor
+    from reddit_scraper import RedditScraper
+    from content_generator import ContentGenerator
+    from data_processor import DataProcessor
 except ImportError as e:
     print(f"❌ Import error: {e}")
     print("Make sure all required scripts are in the same directory")
@@ -29,9 +29,9 @@ class ContentPipelineAutomation:
         self.output_dir.mkdir(exist_ok=True)
         
         # Initialize components
-        self.reddit_scraper = EnhancedRedditScraper(output_dir)
-        self.gemini_generator = GeminiContentGenerator()
-        self.data_processor = RedditDataProcessor()
+        self.reddit_scraper = RedditScraper(output_dir)
+        self.content_generator = ContentGenerator()
+        self.data_processor = DataProcessor()
         
         # Pipeline results
         self.results = {
@@ -49,7 +49,7 @@ class ContentPipelineAutomation:
         print("=" * 50)
         
         try:
-            posts_collected = self.reddit_scraper.scrape_all_subreddits_enhanced(posts_per_subreddit)
+            posts_collected = self.reddit_scraper.scrape_all_subreddits(posts_per_subreddit)
             self.results['reddit_posts'] = posts_collected
             
             print(f"✅ Collected {posts_collected} high-quality posts with full metadata")
@@ -88,12 +88,12 @@ class ContentPipelineAutomation:
         print("=" * 50)
         
         try:
-            if not self.gemini_generator.model:
+            if not self.content_generator.model:
                 print("⚠️  Gemini not available - skipping content generation")
                 print("   Set GEMINI_API_KEY in .env to enable AI content generation")
                 return {}
             
-            content_results = self.gemini_generator.run_full_content_generation()
+            content_results = self.content_generator.run_content_generation()
             self.results['content_generated'] = content_results
             
             if content_results:
