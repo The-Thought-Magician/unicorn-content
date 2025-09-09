@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+01-research-raw/logs/
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Data files (keep structure, ignore content)
+01-research-raw/*.md
+01-research-raw/high-priority/*.md
+01-research-raw/medium-priority/*.md  
+01-research-raw/low-priority/*.md
+!01-research-raw/README.md
+
+10-user-stories/*.md
+!10-user-stories/README.md
+
+# Generated content (optional - uncomment to track)
+# 03-lead-magnets/*.md
+# 04-newsletters/*.md  
+# 05-handbooks/*.md
+# 06-research-reports/*.md
+# 07-video-content/*.md
+# 08-audio-content/*.md
+# 09-infographics/*.md
+
+# Package files
+dist/
+build/
+*.egg-info/
+
+# uv specific
+uv.lock
