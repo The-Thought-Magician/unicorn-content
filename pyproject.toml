@@ -1,0 +1,22 @@
+[project]
+name = "unicorn-content"
+version = "0.1.0"
+description = "AI-powered content creation system from Reddit community insights"
+requires-python = ">=3.9"
+dependencies = [
+    "requests>=2.28.0",
+    "beautifulsoup4>=4.11.0",
+    "feedparser>=6.0.0",
+    "praw>=7.6.0",
+    "pandas>=1.5.0",
+    "python-dateutil>=2.8.0",
+    "google-generativeai>=0.3.0",
+    "python-dotenv>=1.0.0",
+    "google-api-python-client>=2.0.0",
+]
+
+[project.optional-dependencies]
+enhanced = [
+    "lxml>=4.9.0",
+    "selenium>=4.8.0",
+]
