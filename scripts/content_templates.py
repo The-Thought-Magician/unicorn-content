@@ -1,98 +1,118 @@
 #!/usr/bin/env python3
-"""
-Content Generation Templates
-Simplified prompt templates for Gemini content generation
-"""
+"""Content templates and formatting utilities"""
 
 from datetime import datetime
+from pathlib import Path
+from typing import Dict
 
 
 class ContentTemplates:
+    """Loads prompt templates from 02-content-templates"""
+
+    def __init__(self, template_dir: str = "02-content-templates"):
+        self.template_dir = Path(template_dir)
+        self.files = {
+            "analysis": "research-deep-dive.md",
+            "lead_magnet": "lead-magnet-prompts.md",
+            "newsletter": "newsletter-prompts.md",
+        }
+
+    def _load_template(self, kind: str) -> str:
+        file_name = self.files.get(kind)
+        if not file_name:
+            return ""
+        path = self.template_dir / file_name
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return f.read()
+        except Exception:
+            # Minimal fallback so pipeline keeps working
+            if kind == "analysis":
+                return (
+                    "Analyze this Reddit business data for market opportunities:\n\n{data}\n\n"
+                    "Provide trends, opportunities, pain points, and solutions with evidence."
+                )
+            if kind == "lead_magnet":
+                return (
+                    "Create a comprehensive lead magnet.\n\nTitle: {title}\n\nContext:\n{data}\n\n"
+                    "Include: intro, framework, implementation guide, and resources."
+                )
+            if kind == "newsletter":
+                return (
+                    "Create a weekly newsletter from these discussions:\n\n{data}\n\n"
+                    "Include: subject lines, opening hook, feature, insights, spotlight, and actions."
+                )
+            return ""
+
     @staticmethod
-    def get_analysis_prompt(data: str) -> str:
-        """Template for market analysis"""
-        return f"""Analyze this Reddit business data for market opportunities:
+    def _has_token(template: str, key: str) -> bool:
+        k = {key, key.lower(), key.upper()}
+        patterns = []
+        for kk in k:
+            patterns.extend([
+                f"{{{kk}}}", f"{{{{{kk}}}}}", f"<<{kk}>>", f"[[{kk}]]", f"%{kk}%", f"${kk}$",
+            ])
+        return any(p in template for p in patterns)
 
-{data}
-
-Provide analysis covering:
-1. **Market Trends**: 3-5 key trends with evidence
-2. **Business Opportunities**: Top opportunities ranked by potential
-3. **Pain Points**: Common problems across discussions
-4. **Solutions**: Potential business solutions
-
-Focus on actionable insights with specific examples."""
-    
     @staticmethod
-    def get_lead_magnet_prompt(data: str, title: str) -> str:
-        """Template for lead magnet generation"""
-        return f"""Create a comprehensive lead magnet based on this business problem:
+    def _render(template: str, mapping: Dict[str, str]) -> str:
+        if not template:
+            return ""
+        out = template
+        for key, val in mapping.items():
+            keys = {key, key.lower(), key.upper()}
+            for kk in keys:
+                for pat in (
+                    f"{{{kk}}}", f"{{{{{kk}}}}}", f"<<{kk}>>", f"[[{kk}]]", f"%{kk}%", f"${kk}$",
+                ):
+                    out = out.replace(pat, val)
+        return out
 
-Title: {title}
-Data: {data}
+    def get_analysis_prompt(self, data: str) -> str:
+        template = self._load_template("analysis")
+        rendered = self._render(template, {"data": data, "RESEARCH_DATA": data})
+        tokens_present = any(self._has_token(template, k) for k in ("data", "RESEARCH_DATA"))
+        if not tokens_present:
+            rendered = f"{rendered}\n\n---\nContext\n\n{data}"
+        return rendered
 
-Generate a complete guide with:
+    def get_lead_magnet_prompt(self, data: str, title: str) -> str:
+        template = self._load_template("lead_magnet")
+        rendered = self._render(
+            template,
+            {
+                "data": data,
+                "RESEARCH_DATA": data,
+                "title": title,
+                "TITLE": title,
+            },
+        )
+        append_parts = []
+        title_present = any(self._has_token(template, k) for k in ("title", "TITLE"))
+        data_present = any(self._has_token(template, k) for k in ("data", "RESEARCH_DATA"))
+        if not title_present:
+            append_parts.append(f"Title: {title}")
+        if not data_present:
+            append_parts.append(f"Context\n\n{data}")
+        if append_parts:
+            rendered = f"{rendered}\n\n---\n" + "\n\n".join(append_parts)
+        return rendered
 
-**TITLE**: Create an engaging title for the lead magnet
-
-**1. Introduction (200 words)**
-- Problem definition and impact
-- Why this matters for small businesses
-- What readers will learn
-
-**2. Main Content (1200 words)**
-- Step-by-step solution framework
-- Practical implementation guide
-- Real-world examples and case studies
-- Tools and resources needed
-
-**3. Implementation Guide (300 words)**
-- Next steps and timeline
-- Success metrics
-- Common pitfalls to avoid
-
-**4. Resources & Tools (200 words)**
-- Recommended tools and platforms
-- Additional reading
-- Templates and worksheets
-
-Focus on immediate actionable value and practical implementation."""
-    
-    @staticmethod
-    def get_newsletter_prompt(data: str) -> str:
-        """Template for newsletter content"""
-        return f"""Create weekly newsletter content from these business discussions:
-
-{data}
-
-Generate newsletter with:
-
-**SUBJECT LINES** (3 options):
-- News/trend focused option
-- Problem/solution focused option  
-- Insight/opportunity focused option
-
-**CONTENT STRUCTURE**:
-
-1. **Opening Hook** (100 words): Key insight from the week
-
-2. **Main Feature** (300 words): Deep dive into top opportunity/trend
-
-3. **Quick Insights** (200 words): 3-4 bite-sized insights
-
-4. **Community Spotlight** (150 words): Highlight interesting discussion
-
-5. **Action Items** (100 words): What subscribers should do this week
-
-Keep tone conversational and insights actionable."""
+    def get_newsletter_prompt(self, data: str) -> str:
+        template = self._load_template("newsletter")
+        rendered = self._render(template, {"data": data, "RESEARCH_DATA": data})
+        tokens_present = any(self._has_token(template, k) for k in ("data", "RESEARCH_DATA"))
+        if not tokens_present:
+            rendered = f"{rendered}\n\n---\nSource Discussions\n\n{data}"
+        return rendered
 
 
 class ContentFormatter:
     @staticmethod
     def format_lead_magnet(title: str, content: str, source_summary: str) -> str:
-        """Format lead magnet with proper structure"""
+        """Format lead magnet output"""
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        
+
         return f"""# Lead Magnet: {title}
 
 **Generated**: {timestamp}
@@ -110,12 +130,12 @@ class ContentFormatter:
 
 *This lead magnet was generated using Gemini AI based on real community problems and discussions.*
 """
-    
+
     @staticmethod
     def format_newsletter(content: str, source_count: int) -> str:
-        """Format newsletter with proper structure"""
+        """Format newsletter output"""
         timestamp = datetime.now().strftime('%Y-%m-%d')
-        
+
         return f"""# Weekly Business Newsletter - {timestamp}
 
 **Generated**: {timestamp}
@@ -130,12 +150,12 @@ class ContentFormatter:
 
 *This newsletter was curated from real business community discussions and enhanced with AI analysis.*
 """
-    
+
     @staticmethod
     def format_analysis(content: str, file_count: int, total_engagement: int) -> str:
-        """Format market analysis with proper structure"""
+        """Format analysis output"""
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        
+
         return f"""# Gemini Market Analysis Report - {timestamp}
 
 **Generated**: {timestamp}
