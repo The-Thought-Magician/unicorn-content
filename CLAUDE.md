@@ -1,5 +1,20 @@
 # CLAUDE.md
 
+## Important Guidelines to Strictly Follow When Working with Codebase
+1. Always use proper naming convention, dont use terms like revised, fixed or anything else. If say Something is x file name, it should remain x file name. 
+2. Ensure the codebase is always structured. No unorganized or messy code should be committed. 
+3. Each file should contain not more than 300 lines of code.
+4. Write clear and concise commit messages that accurately describe the changes made.
+5. Dont use comments more than one line - example " this is a comment about code below" 
+6. The code must never be overengineered. Think Simple. 
+7. Never use subagents unless asked to/ 
+8. Use descriptive variable and function names.
+9. Design first then implement. 
+
+# VERY IMPORTANT - NEVER USE FAKE DATA OR FALSE INFORMATION TO MAKE CODE WORK. Always work with real data even if the backend doesnt exist yet. 
+# THERE IS NO NEED TO RUN THE APPLICATION OR TEST IT UNLESS ASKED TO. 
+
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Repository Overview

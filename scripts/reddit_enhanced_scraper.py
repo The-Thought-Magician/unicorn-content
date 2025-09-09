@@ -10,34 +10,102 @@ import json
 import re
 import time
 import random
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Union
+import threading
+import queue
+from dataclasses import dataclass
+import logging
+from urllib.parse import urljoin, urlparse
 
-# Target subreddits from CLAUDE.md
+# Expanded target subreddits for comprehensive business intelligence
 TARGET_SUBREDDITS = [
+    # Core business communities
     'business_ideas',
     'business', 
     'startups',
     'Entrepreneur',
     'smallbusiness',
     'marketing',
-    'SaaS'
+    'SaaS',
+    # Extended business communities
+    'growmybusiness',
+    'sidehustle',
+    'sweatystartup',
+    'BusinessIntelligence',
+    'digitalnomad',
+    'passive_income',
+    'ecommerce',
+    'dropship',
+    'freelance',
+    'consulting',
+    # Industry specific
+    'fintech',
+    'biotech',
+    'PropTech',
+    'HealthTech',
+    'EdTech',
+    'CleanTech',
+    # Technology & innovation
+    'artificial',
+    'MachineLearning',
+    'webdev',
+    'EntrepreneurRideAlong',
+    'juststart',
+    'IMadeThis'
 ]
 
+@dataclass
+class ScrapingStats:
+    total_posts: int = 0
+    successful_posts: int = 0
+    failed_requests: int = 0
+    banned_subreddits: List[str] = None
+    start_time: datetime = None
+    
+    def __post_init__(self):
+        if self.banned_subreddits is None:
+            self.banned_subreddits = []
+        if self.start_time is None:
+            self.start_time = datetime.now()
+
 class EnhancedRedditScraper:
-    def __init__(self, output_dir="01-research-raw"):
+    def __init__(self, output_dir="01-research-raw", delay_range=(3, 10), max_retries=3):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
         self.session = requests.Session()
+        self.delay_range = delay_range
+        self.max_retries = max_retries
+        self.stats = ScrapingStats()
+        self.banned_subreddits = set()
+        self.request_history = []
         self.setup_session()
+        self.setup_logging()
+    
+    def setup_logging(self):
+        """Setup logging for monitoring"""
+        log_dir = self.output_dir / 'logs'
+        log_dir.mkdir(exist_ok=True)
+        
+        logging.basicConfig(
+            level=logging.INFO,
+            format='%(asctime)s - %(levelname)s - %(message)s',
+            handlers=[
+                logging.FileHandler(log_dir / f'scraper_{datetime.now().strftime("%Y%m%d")}.log'),
+                logging.StreamHandler()
+            ]
+        )
+        self.logger = logging.getLogger(__name__)
     
     def setup_session(self):
-        """Configure session with anti-detection measures"""
+        """Configure session with advanced anti-detection measures"""
         user_agents = [
             'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
             'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
+            'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:121.0) Gecko/20100101 Firefox/121.0',
+            'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:121.0) Gecko/20100101 Firefox/121.0',
         ]
         
         self.session.headers.update({
@@ -47,31 +115,112 @@ class EnhancedRedditScraper:
             'Accept-Encoding': 'gzip, deflate',
             'Connection': 'keep-alive',
             'Upgrade-Insecure-Requests': '1',
+            'Cache-Control': 'max-age=0',
+            'DNT': '1',
         })
     
+    def adaptive_delay(self, base_delay=None):
+        """Implement adaptive delays based on request history and ban prevention"""
+        if base_delay is None:
+            base_delay = random.uniform(*self.delay_range)
+        
+        # Increase delay if we've had recent failures
+        recent_failures = sum(1 for req in self.request_history[-10:] if not req.get('success', True))
+        if recent_failures > 3:
+            base_delay *= (1 + recent_failures * 0.5)
+        
+        # Add jitter to prevent pattern detection
+        jitter = random.uniform(0.5, 1.5)
+        final_delay = base_delay * jitter
+        
+        self.logger.info(f"⏳ Waiting {final_delay:.1f}s (base: {base_delay:.1f}s, recent failures: {recent_failures})")
+        time.sleep(final_delay)
+    
+    def is_rate_limited(self, response_text: str) -> bool:
+        """Check if response indicates rate limiting or ban"""
+        rate_limit_indicators = [
+            'too many requests',
+            'rate limited',
+            'blocked',
+            'forbidden',
+            'access denied',
+            'try again later'
+        ]
+        return any(indicator in response_text.lower() for indicator in rate_limit_indicators)
+    
     def get_subreddit_posts_json(self, subreddit: str, sort: str = 'hot', limit: int = 25) -> List[Dict]:
-        """Get posts using Reddit JSON API for full metadata"""
+        """Get posts using Reddit JSON API with enhanced error handling and ban prevention"""
+        if subreddit in self.banned_subreddits:
+            self.logger.warning(f"⏭️ Skipping banned subreddit: r/{subreddit}")
+            return []
+        
         url = f"https://www.reddit.com/r/{subreddit}/{sort}.json?limit={limit}"
         
-        try:
-            response = self.session.get(url, timeout=15)
-            response.raise_for_status()
-            
-            data = response.json()
-            posts = []
-            
-            if 'data' in data and 'children' in data['data']:
-                for post in data['data']['children']:
-                    if post['kind'] == 't3':  # Link/post type
-                        post_data = self.extract_comprehensive_post_data(post['data'], subreddit)
-                        if post_data:
-                            posts.append(post_data)
-            
-            return posts
-            
-        except Exception as e:
-            print(f"❌ JSON API failed for r/{subreddit}: {e}")
-            return []
+        for attempt in range(self.max_retries):
+            try:
+                # Adaptive delay before request
+                if attempt > 0 or self.request_history:
+                    self.adaptive_delay()
+                
+                # Rotate User-Agent for each request
+                if attempt > 0:
+                    self.setup_session()
+                
+                self.logger.info(f"🔄 Fetching r/{subreddit} (attempt {attempt + 1}/{self.max_retries})")
+                response = self.session.get(url, timeout=15)
+                
+                # Log request
+                self.request_history.append({
+                    'url': url,
+                    'status_code': response.status_code,
+                    'timestamp': datetime.now(),
+                    'success': response.status_code == 200
+                })
+                
+                # Check for rate limiting
+                if self.is_rate_limited(response.text):
+                    self.logger.warning(f"🚫 Rate limited on r/{subreddit}, adding to banned list")
+                    self.banned_subreddits.add(subreddit)
+                    self.stats.banned_subreddits.append(subreddit)
+                    return []
+                
+                response.raise_for_status()
+                data = response.json()
+                posts = []
+                
+                if 'data' in data and 'children' in data['data']:
+                    for post in data['data']['children']:
+                        if post['kind'] == 't3':  # Link/post type
+                            post_data = self.extract_comprehensive_post_data(post['data'], subreddit)
+                            if post_data:
+                                posts.append(post_data)
+                                self.stats.successful_posts += 1
+                
+                self.logger.info(f"✅ Successfully fetched {len(posts)} posts from r/{subreddit}")
+                return posts
+                
+            except requests.exceptions.HTTPError as e:
+                if e.response.status_code == 403:
+                    self.logger.warning(f"🚫 403 Forbidden for r/{subreddit}, adding to banned list")
+                    self.banned_subreddits.add(subreddit)
+                    self.stats.banned_subreddits.append(subreddit)
+                    return []
+                elif e.response.status_code == 429:
+                    wait_time = (attempt + 1) * 30  # Exponential backoff
+                    self.logger.warning(f"⏳ Rate limited, waiting {wait_time}s before retry")
+                    time.sleep(wait_time)
+                    continue
+                else:
+                    self.logger.error(f"❌ HTTP error for r/{subreddit}: {e}")
+                    self.stats.failed_requests += 1
+            except Exception as e:
+                self.logger.error(f"❌ Request failed for r/{subreddit} (attempt {attempt + 1}): {e}")
+                self.stats.failed_requests += 1
+                if attempt < self.max_retries - 1:
+                    time.sleep((attempt + 1) * 5)  # Progressive delay
+        
+        self.logger.error(f"❌ All attempts failed for r/{subreddit}")
+        return []
     
     def extract_comprehensive_post_data(self, post_data: Dict, subreddit: str) -> Dict:
         """Extract all available post metadata from JSON response"""
@@ -620,23 +769,161 @@ Each enhanced file contains:
         except Exception as e:
             print(f"❌ Error saving summary: {e}")
 
+    def scrape_with_automation(self, interval_minutes: int = 60, max_cycles: int = 24):
+        """Automated scraping with interval-based execution"""
+        self.logger.info(f"🤖 Starting automated scraping: {interval_minutes}min intervals, {max_cycles} cycles")
+        
+        for cycle in range(max_cycles):
+            self.logger.info(f"🔄 Starting cycle {cycle + 1}/{max_cycles}")
+            
+            try:
+                # Scrape all subreddits
+                total_posts = self.scrape_all_subreddits_enhanced(posts_per_subreddit=15)
+                
+                # Generate cycle report
+                self.generate_cycle_report(cycle + 1, total_posts)
+                
+                if cycle < max_cycles - 1:  # Don't wait after last cycle
+                    self.logger.info(f"⏳ Waiting {interval_minutes} minutes until next cycle...")
+                    time.sleep(interval_minutes * 60)
+                    
+            except KeyboardInterrupt:
+                self.logger.info("⏹️ Automated scraping stopped by user")
+                break
+            except Exception as e:
+                self.logger.error(f"❌ Error in automation cycle {cycle + 1}: {e}")
+                # Continue with next cycle after error
+                time.sleep(300)  # Wait 5 minutes before retry
+        
+        self.logger.info("🏁 Automated scraping completed")
+        self.generate_final_stats_report()
+    
+    def generate_cycle_report(self, cycle: int, posts_collected: int):
+        """Generate report for each automation cycle"""
+        timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+        report_file = self.output_dir / 'logs' / f'cycle_{cycle:03d}_{timestamp}.md'
+        
+        duration = datetime.now() - self.stats.start_time
+        
+        report_content = f"""# Automation Cycle {cycle} Report
+        
+## Execution Summary
+- **Cycle**: {cycle}
+- **Timestamp**: {timestamp}
+- **Posts Collected**: {posts_collected}
+- **Duration**: {str(duration).split('.')[0]}
+- **Total Runtime**: {str(duration).split('.')[0]}
+
+## Current Statistics
+- **Total Posts Collected**: {self.stats.successful_posts}
+- **Failed Requests**: {self.stats.failed_requests}
+- **Banned Subreddits**: {len(self.stats.banned_subreddits)}
+
+## Banned Subreddits
+{chr(10).join(f'- r/{sub}' for sub in self.stats.banned_subreddits) if self.stats.banned_subreddits else '- None'}
+
+## Success Rate
+- **Request Success Rate**: {(self.stats.successful_posts / max(1, self.stats.successful_posts + self.stats.failed_requests)) * 100:.1f}%
+- **Active Subreddits**: {len(TARGET_SUBREDDITS) - len(self.banned_subreddits)}
+- **Available Subreddits**: {len(TARGET_SUBREDDITS)}
+
+---
+*Automated cycle report generated at {timestamp}*
+"""
+        
+        try:
+            with open(report_file, 'w', encoding='utf-8') as f:
+                f.write(report_content)
+            self.logger.info(f"📋 Cycle report saved: {report_file}")
+        except Exception as e:
+            self.logger.error(f"❌ Error saving cycle report: {e}")
+    
+    def generate_final_stats_report(self):
+        """Generate comprehensive final statistics report"""
+        timestamp = datetime.now().strftime('%Y-%m-%d_%H-%M-%S')
+        report_file = self.output_dir / f'automation_stats_{timestamp}.md'
+        
+        duration = datetime.now() - self.stats.start_time
+        
+        report_content = f"""# Automated Scraping Final Report
+        
+## Overall Statistics
+- **Total Runtime**: {str(duration).split('.')[0]}
+- **Posts Successfully Collected**: {self.stats.successful_posts}
+- **Failed Requests**: {self.stats.failed_requests}
+- **Success Rate**: {(self.stats.successful_posts / max(1, self.stats.successful_posts + self.stats.failed_requests)) * 100:.1f}%
+
+## Subreddit Performance
+- **Total Subreddits Targeted**: {len(TARGET_SUBREDDITS)}
+- **Successfully Scraped**: {len(TARGET_SUBREDDITS) - len(self.banned_subreddits)}
+- **Banned/Rate Limited**: {len(self.banned_subreddits)}
+
+### Banned Subreddits
+{chr(10).join(f'- r/{sub}' for sub in self.stats.banned_subreddits) if self.stats.banned_subreddits else '- None'}
+
+### Available Subreddits
+{chr(10).join(f'- r/{sub}' for sub in TARGET_SUBREDDITS if sub not in self.banned_subreddits)}
+
+## Rate Limiting Analysis
+- **Recent Request History**: {len(self.request_history)} requests
+- **Average Request Interval**: {sum((req2['timestamp'] - req1['timestamp']).total_seconds() for req1, req2 in zip(self.request_history[:-1], self.request_history[1:])) / max(1, len(self.request_history) - 1):.1f}s
+
+## Recommendations
+1. **Ban Prevention**: {'✅ Working effectively' if len(self.banned_subreddits) < 5 else '⚠️ Consider longer delays'}
+2. **Data Quality**: {'✅ Good coverage' if self.stats.successful_posts > 50 else '⚠️ Consider expanding subreddits'}
+3. **Automation**: {'✅ Running smoothly' if self.stats.failed_requests < 10 else '⚠️ Check error handling'}
+
+---
+*Final automation report generated at {timestamp}*
+"""
+        
+        try:
+            with open(report_file, 'w', encoding='utf-8') as f:
+                f.write(report_content)
+            self.logger.info(f"📊 Final stats report saved: {report_file}")
+        except Exception as e:
+            self.logger.error(f"❌ Error saving final stats: {e}")
+
 def main():
-    """Main execution function"""
-    scraper = EnhancedRedditScraper()
+    """Main execution function with automation options"""
+    import argparse
     
-    print("🚀 Enhanced Reddit Scraper")
-    print("Collects: Posts + Comments + Upvotes + Flairs + Awards + Full Metadata")
-    print()
+    parser = argparse.ArgumentParser(description='Enhanced Reddit Scraper with Automation')
+    parser.add_argument('--posts', type=int, default=20, help='Posts per subreddit')
+    parser.add_argument('--automate', action='store_true', help='Enable automation mode')
+    parser.add_argument('--interval', type=int, default=60, help='Automation interval in minutes')
+    parser.add_argument('--cycles', type=int, default=24, help='Number of automation cycles')
+    parser.add_argument('--delay-min', type=int, default=3, help='Minimum delay between requests')
+    parser.add_argument('--delay-max', type=int, default=10, help='Maximum delay between requests')
     
-    total_saved = scraper.scrape_all_subreddits_enhanced(posts_per_subreddit=20)
+    args = parser.parse_args()
     
-    if total_saved > 0:
-        print(f"\n✅ Success! {total_saved} posts with full metadata collected")
-        print("📊 Each file includes comprehensive engagement data and comment analysis")
-        print("🎯 Focus on files with highest relevance scores for content creation")
-        print("🔄 Use this data for deep AI analysis and content opportunity mapping")
+    scraper = EnhancedRedditScraper(
+        delay_range=(args.delay_min, args.delay_max)
+    )
+    
+    if args.automate:
+        print("🤖 AUTOMATED ENHANCED REDDIT SCRAPER")
+        print(f"⏱️  Interval: {args.interval} minutes")
+        print(f"🔄 Cycles: {args.cycles}")
+        print(f"📊 Posts per cycle: {args.posts} per subreddit")
+        print(f"⏳ Delay range: {args.delay_min}-{args.delay_max} seconds")
+        print("="*60)
+        scraper.scrape_with_automation(args.interval, args.cycles)
     else:
-        print("\n⚠️  No posts met relevance criteria. Try lowering the threshold.")
+        print("🚀 Enhanced Reddit Scraper")
+        print("Collects: Posts + Comments + Upvotes + Flairs + Awards + Full Metadata")
+        print()
+        
+        total_saved = scraper.scrape_all_subreddits_enhanced(posts_per_subreddit=args.posts)
+        
+        if total_saved > 0:
+            print(f"\n✅ Success! {total_saved} posts with full metadata collected")
+            print("📊 Each file includes comprehensive engagement data and comment analysis")
+            print("🎯 Focus on files with highest relevance scores for content creation")
+            print("🔄 Use this data for deep AI analysis and content opportunity mapping")
+        else:
+            print("\n⚠️  No posts met relevance criteria. Try lowering the threshold.")
 
 if __name__ == "__main__":
     main()

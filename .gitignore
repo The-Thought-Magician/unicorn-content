@@ -44,14 +44,14 @@ temp/
 tmp/
 
 # Data files (keep structure, ignore content)
-01-research-raw/*.md
-01-research-raw/high-priority/*.md
-01-research-raw/medium-priority/*.md  
-01-research-raw/low-priority/*.md
-!01-research-raw/README.md
+# 01-research-raw/*.md
+# 01-research-raw/high-priority/*.md
+# 01-research-raw/medium-priority/*.md  
+# 01-research-raw/low-priority/*.md
+# !01-research-raw/README.md
 
-10-user-stories/*.md
-!10-user-stories/README.md
+# 10-user-stories/*.md
+# !10-user-stories/README.md
 
 # Generated content (optional - uncomment to track)
 # 03-lead-magnets/*.md
