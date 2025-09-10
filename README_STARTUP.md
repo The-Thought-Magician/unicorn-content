@@ -6,8 +6,10 @@
 # Set your Gemini API key
 echo "GEMINI_API_KEY=your_api_key_here" >> .env
 
-# Run the complete pipeline
-./start.sh quick
+# Run the complete pipeline (multiple options available)
+./start.sh quick    # Uses existing data (recommended first run)
+./start.sh full     # Fresh scraping + analysis + content generation
+./start.sh analysis # Analysis + content generation only
 ```
 
 ## 📋 Single-Command Pipeline Execution
@@ -29,11 +31,11 @@ The entire AI-powered business intelligence to content creation workflow is now 
 ```bash
 ./start.sh full
 ```
-- 🔄 Fresh Reddit scraping (30+ subreddits)
-- 📊 Comprehensive data enhancement
-- 🧠 5-stage AI analysis pipeline
-- 📝 Multi-format content generation
-- ⏱️ **Duration**: 1-2 hours
+- 🔄 Fresh Reddit scraping (214+ subreddits with quality filtering)
+- 📊 Business relevance scoring and data enhancement
+- 🧠 Multi-stage AI analysis pipeline
+- 📝 All content types: lead magnets, newsletters, video scripts, audio scripts, infographics
+- ⏱️ **Duration**: 2-4 hours (depends on rate limits)
 
 #### 3. **AUTOMATED MODE** (Continuous operation)
 ```bash
@@ -77,16 +79,18 @@ The entire AI-powered business intelligence to content creation workflow is now 
 ## ⚙️ **System Capabilities**
 
 ### 📊 **Data Collection Scale**
-- **30+ Business Communities**: Comprehensive Reddit coverage
-- **500+ Posts/Day**: Potential collection capacity
-- **Advanced Metadata**: Comments, upvotes, flairs, awards
-- **Business Intelligence**: Automated relevance scoring
+- **214+ Business Communities**: Comprehensive Reddit coverage across all industries
+- **Quality Filtering**: Advanced scoring system (3.0+ threshold recommended)
+- **Historical Data**: Access top posts from year/month/week timeframes
+- **Advanced Metadata**: Comments, upvotes, flairs, awards, business relevance scoring
+- **Mass Collection**: Batch processing for million-post collection capability
 
-### 🧠 **AI Analysis Depth**
-- **5-Stage Pipeline**: Market trends → Competitive analysis → Solution frameworks → Content strategy → Business validation
-- **64k Token Optimization**: Maximum context utilization
-- **Multi-Chunk Processing**: Handles large datasets efficiently
-- **Strategic Insights**: Actionable business recommendations
+### 🧠 **AI Analysis & Content Generation**
+- **Multi-Stage Analysis**: Market trends, competitive landscape, solution frameworks
+- **Comprehensive Reports**: Business intelligence with strategic recommendations
+- **All Content Types**: Lead magnets, newsletters, handbooks, research reports
+- **New Formats**: Video scripts, audio scripts, infographic design prompts
+- **Quality Templates**: Professional templates loaded from 02-content-templates/
 
 ### 🛡️ **Advanced Automation**
 - **Ban Prevention**: Adaptive rate limiting, rotating user agents
@@ -109,16 +113,27 @@ GOOGLE_SEARCH_ENGINE_ID=your_search_engine_id
 
 ## 🎯 **Advanced Usage**
 
-### Custom Configuration:
+### Mass Data Collection:
 ```bash
-# Custom posts per subreddit
-uv run python run_pipeline.py --mode full --posts 25
+# Batch scraping with quality filtering
+uv run python scripts/reddit_scraper.py --mode batch --batch-size 50 --posts 100 --quality-threshold 3.0
 
-# Extended automation
-uv run python run_pipeline.py --mode automated --cycles 24 --interval 30
+# Historical data collection (top posts from past year/month/week)
+uv run python scripts/reddit_scraper.py --mode historical --posts 200 --quality-threshold 3.5
 
-# Analysis with specific stages
-uv run python run_pipeline.py --mode analysis --stages market_trends competitive_analysis
+# Generate comprehensive business intelligence report
+uv run python scripts/comprehensive_report_generator.py
+```
+
+### Enhanced Content Generation:
+```bash
+# Generate all content types (video, audio, infographics + originals)
+uv run python scripts/enhanced_content_generator.py --mode all
+
+# Generate specific content types
+uv run python scripts/enhanced_content_generator.py --mode video
+uv run python scripts/enhanced_content_generator.py --mode audio
+uv run python scripts/enhanced_content_generator.py --mode infographic
 ```
 
 ### Direct Script Access:
@@ -136,11 +151,15 @@ uv run python scripts/gemini_content_generator.py
 ## 📊 **Expected Outputs**
 
 ### 📁 **Content Directories**:
-- **`01-research-raw/`**: Enhanced Reddit posts with full metadata
+- **`01-research-raw/`**: Enhanced Reddit posts with full metadata and quality scoring
+- **`02-content-templates/`**: Professional templates for all content types
 - **`03-lead-magnets/`**: High-value lead generation content
-- **`04-newsletters/`**: Weekly business intelligence digests
+- **`04-newsletters/`**: Weekly business intelligence digests  
 - **`05-handbooks/`**: Comprehensive business guides
-- **`06-research-reports/`**: Strategic business intelligence
+- **`06-research-reports/`**: Strategic business intelligence and comprehensive analysis
+- **`07-video-scripts/`**: YouTube and social media video scripts
+- **`08-audio-scripts/`**: Podcast and audio content scripts
+- **`09-infographics/`**: Visual content design prompts and specifications
 
 ### 📈 **Business Intelligence Reports**:
 - **Market Trends Analysis**: Emerging opportunities and industry insights

@@ -1,6 +1,6 @@
 # Unicorn Content: AI-Powered Content Creation System
 
-A comprehensive AI-powered system for transforming Reddit community insights into high-value content across multiple formats and channels. Automated research, content generation, and systematic workflows for creating authoritative business content.
+A comprehensive AI-powered system for transforming Reddit community insights into high-value content across multiple formats and channels. Features mass data collection from 214+ business communities, advanced quality filtering, and automated generation of lead magnets, newsletters, video scripts, audio content, and infographics.
 
 ## Table of Contents
 - [🚀 Quick Start](#-quick-start)
@@ -22,15 +22,14 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 # 2. Clone and setup
 git clone <your-repo>
 cd unicorn-content
-./scripts/setup.sh
+uv sync  # Install dependencies
 
-# 3. Configure (optional but recommended)
-cp .env.example .env
-# Edit .env with your API keys
+# 3. Configure API keys
+echo "GEMINI_API_KEY=your_api_key_here" >> .env
 
-# 4. Run automation
-uv run python scripts/daily_reddit_automation.py --dry-run  # Preview
-uv run python scripts/daily_reddit_automation.py           # Execute
+# 4. Run the complete pipeline
+./start.sh quick    # Quick start with existing data
+./start.sh full     # Full pipeline with fresh scraping
 ```
 
 That's it! Check `01-research-raw/` for collected research files.
@@ -161,14 +160,12 @@ Business Forums    RSS/API/Web Scraping   Gemini Pro    Lead Magnets
 - **Format**: Step-by-step processes, frameworks, or comprehensive toolkits
 - **Use Case**: Position as industry authority and offer as premium content
 
-### 5. Podcasts / Audiobooks
+### 5. Audio Content (Podcasts/Voice-over)
 **Purpose**: Content accessibility and reach expansion
-- **Description**: Repurpose written content into spoken format
-- **Style Options**:
-  - Short 10–15 minute summaries
-  - Interview format
-  - Narrative episodes
-- **Output**: Podcast series or audiobooks based on handbooks/eBooks
+- **Description**: Professional audio scripts for podcasts, voice-overs, and radio ads
+- **Formats**: Interview-style podcasts, solo commentary, explainer voice-overs, meditation/guided audio
+- **Templates**: Business interview scripts, 30-minute episodes, product demos, audio ads
+- **Output**: Ready-to-record scripts with timing cues and direction notes
 
 ### 6. Research Reports
 **Purpose**: Thought leadership and credibility
@@ -176,18 +173,21 @@ Business Forums    RSS/API/Web Scraping   Gemini Pro    Lead Magnets
 - **Value**: Establish credibility and thought leadership
 - **Repurposing**: Transform into infographics, blogs, or PR pitches
 
-### 7. Video Content
+### 7. Video Scripts
 **Purpose**: Visual learning and social media engagement
-- **Platforms**: 
-  - YouTube (long-form tutorials and explainers)
-  - Instagram/TikTok (short-form Reels and Shorts)
-- **Format Options**:
-  - Explainer videos
-  - "Top 5 Tips" style content
-  - Tutorials
-  - Animated summaries of research/handbooks
+- **Formats**: 10-minute YouTube explainers, 60-second TikTok/Instagram Reels, tutorial videos, live streams
+- **Features**: Timestamp markers, visual cues, engagement hooks, call-to-action segments
+- **Templates**: Educational series, step-by-step tutorials, Q&A sessions, product demonstrations
+- **Output**: Production-ready scripts with editing notes and visual direction
 
-### 8. PRD (Product Requirements Document) Generation
+### 8. Infographic Design Prompts
+**Purpose**: Visual content creation and social media sharing
+- **Types**: Statistical infographics, process flows, before/after comparisons, decision trees
+- **Platforms**: LinkedIn carousels, Instagram posts, Pinterest graphics, website visuals  
+- **Specifications**: Color schemes, typography, layout guidelines, Canva-ready instructions
+- **Output**: Detailed design briefs with specifications for designers or tools
+
+### 9. PRD (Product Requirements Document) Generation
 **Purpose**: Personal knowledge repository and future content planning
 - **Description**: Systematically collect and document user pain points, problems, and feature requests as structured user stories
 - **Content Sources**:
