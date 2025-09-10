@@ -7,10 +7,13 @@ Orchestrates the entire AI-powered business intelligence to content creation wor
 import sys
 import argparse
 from typing import Dict
+from dotenv import load_dotenv
 from scripts.pipeline_master import ContentPipelineMaster
 
 def main():
     """Main execution with comprehensive configuration options"""
+    # Load environment variables from .env before any validations
+    load_dotenv()
     parser = argparse.ArgumentParser(
         description='Complete Content Pipeline Master Script',
         formatter_class=argparse.RawDescriptionHelpFormatter,

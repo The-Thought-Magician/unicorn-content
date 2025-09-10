@@ -7,9 +7,9 @@
 **Posted**: 2025-09-09T09:56:50
 
 ## Engagement Metrics
-**Score**: 4 (83% upvoted)
+**Score**: 3 (72% upvoted)
 **Comments**: 2
-**Relevance Score**: 3.9
+**Relevance Score**: 3.0
 
 ## Post Content
 When I first started dropshipping, I thought ads were the only reason I wasn’t making sales. Turns out, my store setup was the real problem.
@@ -32,7 +32,7 @@ Curious what mistakes other people made in their early days? Maybe we can all le
 
 ## Business Analysis
 **Opportunity Type**: general
-**Engagement Multiplier**: 1.3
+**Engagement Multiplier**: 1.0
 
 ---
 *Enhanced scraping with business relevance analysis*

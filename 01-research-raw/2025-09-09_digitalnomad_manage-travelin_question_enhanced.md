@@ -7,9 +7,9 @@
 **Posted**: 2025-09-09T23:52:08
 
 ## Engagement Metrics
-**Score**: 5 (78% upvoted)
-**Comments**: 47
-**Relevance Score**: 1.5
+**Score**: 8 (90% upvoted)
+**Comments**: 48
+**Relevance Score**: 1.8
 
 ## Post Content
 I work a corporate job fully remote and usually take trips anywhere from 1 to 6 weeks abroad or in the U.S. I’ve been trying to figure out the best way to travel light with just a personal item instead of bringing a carry-on or checked bag.
@@ -20,7 +20,7 @@ Thanks in advance!
 
 ## Business Analysis
 **Opportunity Type**: general
-**Engagement Multiplier**: 1.5
+**Engagement Multiplier**: 1.8
 
 ---
 *Enhanced scraping with business relevance analysis*

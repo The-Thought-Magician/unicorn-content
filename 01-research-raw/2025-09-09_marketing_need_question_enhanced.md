@@ -7,9 +7,9 @@
 **Posted**: 2025-09-09T15:20:04
 
 ## Engagement Metrics
-**Score**: 7 (89% upvoted)
+**Score**: 5 (73% upvoted)
 **Comments**: 30
-**Relevance Score**: 10.8
+**Relevance Score**: 9.0
 
 ## Post Content
 I was recently laid off from a very large corporation.  In Jan 2021, I moved from sales (which made up the bulk of my career, 10 yrs) over to the marketing department, something I had been dreaming of for a long time.  Because the company was so large (110K employees in 2021, I believe), my role was fairly niche; I defined our messaging and wrote copy, developed superlative claims, and acted unofficially as a general technical liaison between the product teams our marketing team, and loads of external partner teams.
@@ -20,7 +20,7 @@ Is getting a Masters stupid at this point?  I am curious if there are advanced d
 
 ## Business Analysis
 **Opportunity Type**: market_opportunity
-**Engagement Multiplier**: 1.8
+**Engagement Multiplier**: 1.5
 
 ---
 *Enhanced scraping with business relevance analysis*

@@ -7,9 +7,9 @@
 **Posted**: 2025-09-08T15:53:33
 
 ## Engagement Metrics
-**Score**: 5 (86% upvoted)
+**Score**: 5 (79% upvoted)
 **Comments**: 14
-**Relevance Score**: 3.6
+**Relevance Score**: 3.0
 
 ## Post Content
 For a while now, I've considered buying a 2500 truck and buying a 7x14 dump trailer and renting it out. A client would call/text me, and I would drop off the trailer at their requested location and collect it at a later date. This is a fairly common idea to produce semi-passive income.
@@ -26,7 +26,7 @@ Thanks for any input!
 
 ## Business Analysis
 **Opportunity Type**: general
-**Engagement Multiplier**: 1.8
+**Engagement Multiplier**: 1.5
 
 ---
 *Enhanced scraping with business relevance analysis*

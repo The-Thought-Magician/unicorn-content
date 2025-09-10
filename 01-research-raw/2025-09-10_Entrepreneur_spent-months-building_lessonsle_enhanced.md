@@ -7,8 +7,8 @@
 **Posted**: 2025-09-10T06:39:35
 
 ## Engagement Metrics
-**Score**: 13 (72% upvoted)
-**Comments**: 21
+**Score**: 19 (76% upvoted)
+**Comments**: 22
 **Relevance Score**: 7.5
 
 ## Post Content
@@ -20,7 +20,7 @@ Like many of you, I got tired of always being reactive to market changes instead
 
 **The backstory:** I noticed that major business disruptions (supply chain issues, regulatory changes, tech breakthroughs) always have early signals they just get buried in noise. Started wondering if AI could filter through that noise better than humans.
 
-**What I built:** Deeptracker - monitors 14,000+ companies and uses AI to spot early warning patterns. Think of it as having a research team that never sleeps.
+**What I built:** Deeptracker\~ai - monitors 14,000+ companies and uses AI to spot early warning patterns. Think of it as having a research team that never sleeps.
 
 **Lessons learned building this:**
 

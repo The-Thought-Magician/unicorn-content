@@ -7,9 +7,9 @@
 **Posted**: 2025-09-10T08:47:49
 
 ## Engagement Metrics
-**Score**: 1 (100% upvoted)
+**Score**: 1 (67% upvoted)
 **Comments**: 0
-**Relevance Score**: 3.9
+**Relevance Score**: 3.0
 
 ## Post Content
 Hello, 
@@ -24,7 +24,7 @@ Would love to hear from your experiences.
 
 ## Business Analysis
 **Opportunity Type**: general
-**Engagement Multiplier**: 1.3
+**Engagement Multiplier**: 1.0
 
 ---
 *Enhanced scraping with business relevance analysis*

@@ -8,7 +8,7 @@
 
 ## Engagement Metrics
 **Score**: 3 (100% upvoted)
-**Comments**: 4
+**Comments**: 6
 **Relevance Score**: 2.6
 
 ## Post Content

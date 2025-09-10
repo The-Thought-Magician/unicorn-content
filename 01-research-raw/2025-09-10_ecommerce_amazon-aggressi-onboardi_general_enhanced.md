@@ -7,9 +7,9 @@
 **Posted**: 2025-09-10T04:44:11
 
 ## Engagement Metrics
-**Score**: 3 (80% upvoted)
+**Score**: 4 (83% upvoted)
 **Comments**: 0
-**Relevance Score**: 1.0
+**Relevance Score**: 1.3
 
 ## Post Content
 Lately I keep getting daily calls from Amazon to become a seller, and I’ve also seen a bunch of TV ads saying “Sell on Amazon.”
@@ -18,7 +18,7 @@ Is Amazon doing this to compete with Meesho (since Meesho already has more selle
 
 ## Business Analysis
 **Opportunity Type**: general
-**Engagement Multiplier**: 1.0
+**Engagement Multiplier**: 1.3
 
 ---
 *Enhanced scraping with business relevance analysis*

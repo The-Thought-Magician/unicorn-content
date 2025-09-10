@@ -7,9 +7,9 @@
 **Posted**: 2025-09-10T08:42:24
 
 ## Engagement Metrics
-**Score**: 10 (92% upvoted)
-**Comments**: 5
-**Relevance Score**: 10.4
+**Score**: 69 (94% upvoted)
+**Comments**: 15
+**Relevance Score**: 18.4
 
 ## Post Content
 Back in 1998, three German brothers: Marc, Oliver, and Alexander noticed something interesting: eBay was exploding in the US, but hadn’t yet touched Germany.
@@ -33,7 +33,7 @@ Do you think cloning US SaaS products for Europe still works, or are most tools 
 
 ## Business Analysis
 **Opportunity Type**: market_opportunity
-**Engagement Multiplier**: 1.3
+**Engagement Multiplier**: 2.3
 
 ---
 *Enhanced scraping with business relevance analysis*
