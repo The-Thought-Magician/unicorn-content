@@ -61,7 +61,7 @@ class AcademicResearchValidator:
                 
         return business_keywords[:3]  # Top 3 most relevant
         
-    def validate_insights_with_research(self, content, keywords):
+    def validate_insights_with_research(self, keywords):
         """Find academic papers that validate business insights"""
         validated_insights = []
         
@@ -102,7 +102,7 @@ class AcademicResearchValidator:
             if not keywords:
                 return None
                 
-            validated_insights = self.validate_insights_with_research(content, keywords)
+            validated_insights = self.validate_insights_with_research(keywords)
             
             return {
                 'filename': file_path.name,
