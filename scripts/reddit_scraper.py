@@ -275,10 +275,14 @@ class RedditScraper:
             return None
     
     def save_post_as_markdown(self, post_data: Dict) -> Optional[str]:
-        """Save post data as markdown file"""
+        """Save post data as markdown file in subreddit-specific folder"""
         try:
+            subreddit = post_data.get('subreddit', 'unknown')
+            subreddit_dir = self.output_dir / subreddit
+            subreddit_dir.mkdir(exist_ok=True)
+            
             filename = self.business_analyzer.generate_filename(post_data, post_data)
-            file_path = self.output_dir / filename
+            file_path = subreddit_dir / filename
             
             content = self.format_post_content(post_data)
             
