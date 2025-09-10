@@ -46,9 +46,9 @@ class ContentPipelineMaster:
         if missing_optional:
             self.logger.warning(f"⚠️ Optional features unavailable (missing keys): {', '.join(missing_optional)}")
         required_scripts = [
-            'scripts/reddit_enhanced_scraper.py',
+            'scripts/reddit_scraper.py',
             'scripts/gemini_enhanced_analyzer.py',
-            'scripts/gemini_content_generator.py'
+            'scripts/content_generator.py'
         ]
         for script in required_scripts:
             if not Path(script).exists():
@@ -96,7 +96,7 @@ class ContentPipelineMaster:
             if self.run_command(['rm', '-f', '01-research-raw/*.md'], "Clear old research data"):
                 self.logger.info("✅ Old data cleared")
         scraping_command = [
-            'uv', 'run', 'python', 'scripts/reddit_enhanced_scraper.py',
+            'uv', 'run', 'python', 'scripts/reddit_scraper.py',
             '--posts', str(self.config['posts_per_subreddit']),
             '--delay-min', str(self.config['delay_min']),
             '--delay-max', str(self.config['delay_max'])
@@ -146,7 +146,7 @@ class ContentPipelineMaster:
         if self.config['skip_content_generation']:
             self.logger.info("⏭️ Skipping content generation (--skip-content enabled)")
             return True
-        content_command = ['uv', 'run', 'python', 'scripts/gemini_content_generator.py']
+        content_command = ['uv', 'run', 'python', 'scripts/content_generator.py']
         return self.run_command(content_command, "Content generation pipeline", 1800)
 
     def phase_6_distribution_prep(self) -> bool:
