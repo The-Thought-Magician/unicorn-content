@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""
-Business Relevance Analysis for Reddit Posts
-"""
+# Business Relevance Analysis for Reddit Posts
 
 from datetime import datetime
-from typing import Dict, List
-
+from typing import Dict, List, Optional
 
 class BusinessRelevanceAnalyzer:
     def __init__(self):
@@ -18,13 +15,14 @@ class BusinessRelevanceAnalyzer:
             'pain_points': ['expensive', 'time-consuming', 'complicated', 'frustrating', 'inefficient']
         }
     
-    def analyze_business_relevance(self, post_data: Dict, comments: List = None) -> Dict:
-        """Analyze business relevance and generate scoring"""
-        combined_text = (
-            f"{post_data.get('title', '')} "
-            f"{post_data.get('selftext', '')} "
-            f"{' '.join(c.get('body', '') for c in (comments or []))}"
-        ).lower()
+    def analyze_business_relevance(self, post_data: Dict, comments: Optional[List] = None) -> Dict:
+        # Analyze business relevance and generate scoring
+        combined_text = (post_data.get('title', '') + ' ' + 
+                        post_data.get('selftext', '')).lower()
+        
+        if comments:
+            comment_text = ' '.join([c.get('body', '') for c in comments if c.get('body')])
+            combined_text += ' ' + comment_text.lower()
         
         scores = {}
         for category, keywords in self.business_keywords.items():
@@ -61,7 +59,7 @@ class BusinessRelevanceAnalyzer:
         }
     
     def generate_filename(self, post_data: Dict, analysis: Dict) -> str:
-        """Generate filename with enhanced metadata"""
+        # Generate filename with metadata
         try:
             date = datetime.fromisoformat(post_data['created_utc']).strftime('%Y-%m-%d')
         except:

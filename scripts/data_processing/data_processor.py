@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""
-Simplified Reddit Data Processor
-Processes research files and generates user stories following CLAUDE.md guidelines
-"""
+# Simplified Reddit Data Processor  
+# Processes research files and generates user stories following CLAUDE.md guidelines
 
 import json
 import re
@@ -17,8 +15,8 @@ class DataProcessor:
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(exist_ok=True)
         
-    def load_research_files(self) -> List[Dict]:
-        """Load all enhanced research files"""
+    def load_research_files(self):
+        # Load all research files
         files = list(self.research_dir.glob("*_enhanced.md"))
         
         data = []
@@ -27,7 +25,7 @@ class DataProcessor:
                 with open(file_path, 'r', encoding='utf-8') as f:
                     content = f.read()
                 
-                metadata = self.extract_metadata(content)
+                metadata = self.extract_metadata(content, file_path.name)
                 if metadata:
                     metadata['file_path'] = str(file_path)
                     metadata['content'] = content
@@ -37,8 +35,8 @@ class DataProcessor:
         
         return data
     
-    def extract_metadata(self, content: str) -> Optional[Dict]:
-        """Extract key metadata from markdown content"""
+    def extract_metadata(self, content: str, filename: str) -> Optional[Dict]:
+        # Extract key metadata from markdown content
         try:
             title_match = re.search(r'^# (.+)$', content, re.MULTILINE)
             title = title_match.group(1) if title_match else 'Untitled'
@@ -67,7 +65,7 @@ class DataProcessor:
             return None
     
     def identify_pain_points(self, content: str) -> List[str]:
-        """Extract pain points from content"""
+        # Extract pain points from content
         pain_indicators = [
             'problem', 'issue', 'challenge', 'difficult', 'struggle',
             'pain', 'frustrating', 'expensive', 'time-consuming'

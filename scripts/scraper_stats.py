@@ -3,7 +3,7 @@
 Scraping Statistics and Monitoring
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List
 from pathlib import Path
@@ -14,14 +14,8 @@ class ScrapingStats:
     total_posts: int = 0
     successful_posts: int = 0
     failed_requests: int = 0
-    banned_subreddits: List[str] = None
-    start_time: datetime = None
-    
-    def __post_init__(self):
-        if self.banned_subreddits is None:
-            self.banned_subreddits = []
-        if self.start_time is None:
-            self.start_time = datetime.now()
+    banned_subreddits: List[str] = field(default_factory=list)
+    start_time: datetime = field(default_factory=datetime.now)
 
 
 class StatsReporter:

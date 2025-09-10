@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""
-Enhanced Content Generator
-Generates all content types: lead magnets, newsletters, video scripts, audio scripts, infographics
-"""
+# Advanced Content Generator
+# Generates all content types: lead magnets, newsletters, video scripts, audio scripts, infographics
 
 import os
 from datetime import datetime
@@ -15,13 +13,13 @@ load_dotenv()
 
 
 class TemplateLoader:
-    """Load templates from 02-content-templates directory"""
+    # Load templates from 02-content-templates directory
     
     def __init__(self, templates_dir="02-content-templates"):
         self.templates_dir = Path(templates_dir)
         
     def load_template(self, template_name: str) -> str:
-        """Load a specific template"""
+        # Load a specific template
         template_file = self.templates_dir / f"{template_name}.md"
         if not template_file.exists():
             return ""
