@@ -5,14 +5,71 @@ Raw content collection and initial research from Reddit communities and other so
 
 ## Target Communities
 - r/business_ideas
-- r/business 
+- r/business
 - r/startups
 - r/Entrepreneur
 - r/smallbusiness
 - r/marketing
 - r/SaaS
 - r/consulting
-- r/
+
+## Subreddits
+- r/Entrepreneur
+- r/startups
+- r/business
+- r/smallbusiness
+- r/Business_Ideas
+- r/marketing
+- r/SaaS
+- r/consulting
+- r/advancedentrepreneur
+- r/EntrepreneurRideAlong
+- r/growmybusiness
+- r/venturecapital
+- r/indiehackers
+- r/ProductManagement
+- r/juststart
+- r/nocode
+- r/GrowthHacking
+- r/digital_marketing
+- r/SEO
+- r/socialmedia
+- r/ecommerce
+- r/dropship
+- r/Shopify
+- r/FulfillmentByAmazon
+- r/Startup_Ideas
+- r/AmazonSeller
+- r/Etsy
+- r/advertising
+- r/productivity
+
+## Communities
+- r/AskMarketing[2]
+- r/Analytics[2]
+- r/Content_marketing[2]
+- r/PPC[2]
+- r/SocialMediaMarketing[2]
+- r/SideProject[3]
+- r/microsaas[4]
+- r/ycombinator[5]
+- r/RoastMyStartup[6]
+- r/AlphaandBetaUsers[6]
+- r/indianstartups[7]
+- r/Leadership[1]
+- r/StartupsHelpStartups[1]
+- r/TheFounders[1]
+- r/startupsavant[1]
+- r/AskEntrepreneurs[8]
+- r/Emailmarketing[9]
+- r/GoogleAds[9]
+- r/bigseo[10]
+- r/woocommerce[10]
+- r/affiliatemarketing[10]
+- r/ProductMarketing[9]
+- r/CustomerSuccess[9]
+- r/IMadeThis[2]
+- r/sweatystartup
 
 ## Content Collection Guidelines
 
