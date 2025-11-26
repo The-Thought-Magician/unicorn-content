@@ -1,0 +1,21 @@
+services:
+  open_notebook_single:
+    image: lfnovo/open_notebook:latest-single
+    ports:
+      - "8502:8502"  # UI
+      - "5055:5055"  # API
+    environment:
+      # Map your Gemini key to Google key expected by backend
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      # Tune TTS concurrency if needed (2–4 are safe for preview models)
+      - TTS_BATCH_SIZE=1
+      # SurrealDB connection (single container defaults)
+      - SURREAL_URL=ws://localhost:8000/rpc
+      - SURREAL_USER=root
+      - SURREAL_PASSWORD=root
+      - SURREAL_NAMESPACE=open_notebook
+      - SURREAL_DATABASE=staging
+    volumes:
+      - ./notebook_data:/app/data
+      - ./surreal_single_data:/mydata
+    restart: always
